@@ -149,6 +149,84 @@ abstract class WC_Stripe_Payment extends \PaymentPlugins\Stripe\Payments\Abstrac
 	}
 
 	/**
+	 * The amount the customer confirmed. A capture for less is the merchant's choice, so amount_received isn't
+	 * used. For requires_capture, the authorized amount can be lower than amount (partial authorization), and
+	 * multicapture moves captured funds from amount_capturable to amount_received.
+	 *
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+	 *
+	 * @return int
+	 * @since 4.0.22
+	 */
+	public function get_intent_secured_amount( $intent ) {
+		if ( $intent->status === 'requires_capture' ) {
+			return (int) $intent->amount_capturable + (int) $intent->amount_received;
+		}
+
+		return (int) $intent->amount;
+	}
+
+	/**
+	 * Only an underpayment fails, since merchants may intentionally authorize more than the order total.
+	 *
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+	 * @param WC_Order                                    $order
+	 *
+	 * @return bool
+	 * @since 4.0.22
+	 */
+	public function intent_covers_order( $intent, $order ) {
+		$covers = $this->get_intent_secured_amount( $intent ) >= (int) wc_stripe_add_number_precision( $order->get_total(), $order->get_currency() )
+		          && strtolower( $intent->currency ) === strtolower( $order->get_currency() );
+
+		/**
+		 * Return true for integrations that intentionally charge less than the order total.
+		 *
+		 * @param bool                                        $covers
+		 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+		 * @param WC_Order                                    $order
+		 *
+		 * @since 4.0.22
+		 */
+		return (bool) apply_filters( 'wc_stripe_payment_intent_covers_order', $covers, $intent, $order );
+	}
+
+	/**
+	 * A paid intent can't complete an order it doesn't cover, e.g. one confirmed via its client secret
+	 * before the cart total increased. The order is held rather than left pending, so WooCommerce's
+	 * unpaid order cleanup doesn't cancel an order Stripe charged.
+	 *
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent $intent
+	 * @param WC_Order                                    $order
+	 *
+	 * @return true|WP_Error
+	 * @since 4.0.22
+	 */
+	public function validate_paid_intent( $intent, $order ) {
+		if ( $this->intent_covers_order( $intent, $order ) ) {
+			return true;
+		}
+		$intent_currency = strtoupper( $intent->currency );
+		$message         = sprintf(
+			__( 'Payment was not completed: the PaymentIntent amount (%1$s) is less than the order total (%2$s). The order was placed on hold for manual review. PaymentIntent: %3$s', 'woo-stripe-payment' ),
+			$intent_currency . ' ' . wc_stripe_remove_number_precision( $this->get_intent_secured_amount( $intent ), $intent_currency ),
+			strtoupper( $order->get_currency() ) . ' ' . $order->get_total(),
+			$intent->id
+		);
+		wc_stripe_log_error( sprintf( 'Order %1$s: %2$s', $order->get_id(), $message ) );
+		$order->update_meta_data( WC_Stripe_Constants::PAYMENT_INTENT_ID, $intent->id );
+		// update_status() only adds the note on a status transition.
+		if ( $order->has_status( 'on-hold' ) ) {
+			$order->save();
+			$order->add_order_note( $message );
+		} else {
+			$order->update_status( 'on-hold', $message );
+		}
+
+		return new WP_Error( 'payment-amount-mismatch', __( 'The payment amount does not match the order total. Please contact us about your order.', 'woo-stripe-payment' ) );
+	}
+
+	/**
 	 *
 	 * @param WC_Order $order
 	 * @param float    $amount

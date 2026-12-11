@@ -47,7 +47,7 @@ class WC_Stripe_Redirect_Handler {
 	 */
 	private static function process_checkout_session_redirect() {
 		$order = wc_get_order( absint( wc_clean( wp_unslash( $_GET['order_id'] ) ) ) );
-		if ( ! $order instanceof WC_Order || ! $order->key_is_valid( wc_clean( wp_unslash( $_GET['key'] ) ) ) ) {
+		if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
 			return;
 		}
 		$session_id = $order->get_meta( WC_Stripe_Constants::CHECKOUT_SESSION_ID );
@@ -101,7 +101,7 @@ class WC_Stripe_Redirect_Handler {
 		}
 		if ( is_wp_error( $result ) ) {
 			wc_add_notice( sprintf( __( 'Error retrieving payment source. Reason: %s', 'woo-stripe-payment' ), $result->get_error_message() ), 'error' );
-		} elseif ( ! hash_equals( $client_secret, $result->client_secret ) ) {
+		} elseif ( ! self::client_secret_is_valid( $client_secret, $result ) ) {
 			wc_add_notice( __( 'This request is invalid. Please try again.', 'woo-stripe-payment' ), 'error' );
 		} else {
 			define( WC_Stripe_Constants::REDIRECT_HANDLER, true );
@@ -111,7 +111,7 @@ class WC_Stripe_Redirect_Handler {
 			} else {
 				if ( isset( $_GET['key'], $_GET['order_id'] ) ) {
 					$order = wc_get_order( absint( $_GET['order_id'] ) );
-					if ( $order && ! $order->key_is_valid( $_GET['key'] ) ) {
+					if ( $order && ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, $_GET['key'] ) ) {
 						wc_stripe_log_info( 'Invalid order key provided while processing redirect.' );
 					} else {
 						$order_id = absint( $_GET['order_id'] );
@@ -226,7 +226,7 @@ class WC_Stripe_Redirect_Handler {
 		$payment_method  = $payment_methods[ $payment_method ];
 		$order           = wc_get_order( absint( wc_clean( $_GET['order_id'] ) ) );
 		$order_key       = isset( $_GET['order_key'] ) ? wc_clean( wp_unslash( $_GET['order_key'] ) ) : '';
-		if ( $order && hash_equals( $order->get_order_key(), $order_key ) ) {
+		if ( \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, $order_key ) ) {
 			if ( method_exists( $payment_method, 'process_voucher_order_status' ) ) {
 				$order->set_payment_method_title( $payment_method->get_title() );
 				$payment_method->process_voucher_order_status( $order );
@@ -255,7 +255,7 @@ class WC_Stripe_Redirect_Handler {
 					if ( is_wp_error( $setup_intent ) ) {
 						throw new \Exception( $setup_intent->get_error_message() );
 					}
-					if ( ! hash_equals( $client_secret, $setup_intent->client_secret ) ) {
+					if ( ! self::client_secret_is_valid( $client_secret, $setup_intent ) ) {
 						throw new \Exception( __( 'Invalid setup intent secret.', 'woo-stripe-payment' ) );
 					}
 
@@ -310,6 +310,17 @@ class WC_Stripe_Redirect_Handler {
 		}
 	}
 
-}
+	/**
+	 * hash_equals() throws a TypeError on PHP 8 for non-strings (e.g. a missing param or secret[]=x).
+	 *
+	 * @param mixed                                                                         $client_secret
+	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent|\PaymentPlugins\Vendor\Stripe\SetupIntent $intent
+	 *
+	 * @return bool
+	 * @since 4.0.22
+	 */
+	private static function client_secret_is_valid( $client_secret, $intent ) {
+		return is_string( $client_secret ) && hash_equals( $intent->client_secret, $client_secret );
+	}
 
-WC_Stripe_Redirect_Handler::init();
+}

@@ -5,6 +5,7 @@ namespace PaymentPlugins\Stripe\Assets;
 use PaymentPlugins\Stripe\ContextHandler;
 use PaymentPlugins\Stripe\Payments\PaymentGatewayRegistry;
 use PaymentPlugins\Stripe\Transformers\DataTransformer;
+use PaymentPlugins\Stripe\Utilities\OrderUtil;
 use PaymentPlugins\Stripe\Utilities\ProductUtils;
 
 /**
@@ -206,7 +207,7 @@ class AssetDataController {
 		if ( $this->context->is_order_pay() ) {
 			$order = $this->context->get_order_from_query();
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( ( $order instanceof \WC_Order ) && $order->key_is_valid( wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
+			if ( OrderUtil::key_is_valid( $order, wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
 				$this->asset_data->add( 'order', $this->transformer->transform_order( $order ) );
 			}
 		}

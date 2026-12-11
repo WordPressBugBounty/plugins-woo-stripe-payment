@@ -424,6 +424,8 @@ class ServiceProvider {
 
 		stripe_wc()->rest_api = $this->container->get( \WC_Stripe_Rest_API::class );
 
+		\WC_Stripe_Redirect_Handler::init();
+
 		$this->container->get( PackageRegistry::class )->initialize();
 
 		// Not admin-only: admin REST routes render the settings nav, and is_admin() is false there.

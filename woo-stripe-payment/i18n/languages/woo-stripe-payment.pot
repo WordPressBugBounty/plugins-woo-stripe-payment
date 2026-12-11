@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Payment Plugins for Stripe WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Payment Plugins for Stripe WooCommerce 4.0.21\n"
+"Project-Id-Version: Payment Plugins for Stripe WooCommerce 4.0.22\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T05:27:35+00:00\n"
+"POT-Creation-Date: 2026-12-11T05:42:32+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -191,7 +191,7 @@ msgid "We were not able to save your payment method. Reason: %s"
 msgstr ""
 
 #: includes/abstract/abstract-wc-payment-gateway-stripe.php:911
-#: includes/abstract/abstract-wc-stripe-payment.php:278
+#: includes/abstract/abstract-wc-stripe-payment.php:356
 #, php-format
 msgid "Order %1$s from %2$s"
 msgstr ""
@@ -248,11 +248,20 @@ msgstr ""
 msgid "authorization"
 msgstr ""
 
-#: includes/abstract/abstract-wc-stripe-payment.php:162
+#: includes/abstract/abstract-wc-stripe-payment.php:211
+#, php-format
+msgid "Payment was not completed: the PaymentIntent amount (%1$s) is less than the order total (%2$s). The order was placed on hold for manual review. PaymentIntent: %3$s"
+msgstr ""
+
+#: includes/abstract/abstract-wc-stripe-payment.php:226
+msgid "The payment amount does not match the order total. Please contact us about your order."
+msgstr ""
+
+#: includes/abstract/abstract-wc-stripe-payment.php:240
 msgid "Transaction Id cannot be empty."
 msgstr ""
 
-#: includes/abstract/abstract-wc-stripe-payment.php:348
+#: includes/abstract/abstract-wc-stripe-payment.php:426
 #, php-format
 msgid "Error processing payment. Reason: %s"
 msgstr ""
@@ -2207,73 +2216,73 @@ msgstr ""
 msgid "Stripe payment method that lets you combine all payment methods into a single integration."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:105
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:107
 #, php-format
 msgid "%s is an unsupported payment method. Please remove it from your payment method configuration."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:117
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:119
 msgid "Payment method type is required"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:338
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:340
 msgid "Invalid payment method token. Please try again."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:379
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:381
 msgid ""
 "The following list of payment methods are supported by the UPM integration. Payment methods that are\n"
 "\t\t\t\t\t\t\tdisabled are not supported by your Stripe account. Stripe will dynamically render these enabled payment methods based on inputs like the cart currency, amount, and customer location."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:383
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:385
 msgid "Payment method settings are still maintained on their respective settings page."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:512
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:514
 msgid "New Payment Method"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:516
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:518
 msgid "Saved Payment Methods"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:569
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:571
 msgid "Please connect to Stripe before configuring"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:575
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:577
 msgid "Error fetching payment method configurations."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:634
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:636
 msgid "Add New"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:637
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:639
 msgid "Sync"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:651
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:653
 #, php-format
 msgid "Please %1$sconnect your Stripe account%2$s to %3$s mode before configuring the Universal Payment Method."
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:654
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:656
 msgid "test"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:654
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:656
 msgid "live"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:727
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:728
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:729
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:730
 #, php-format
 msgid "Error saving payment method configuration in Stripe. Reason: %s"
 msgstr ""
 
-#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:750
+#: includes/gateways/class-wc-payment-gateway-stripe-upm.php:752
 #: includes/tokens/class-wc-payment-token-stripe-cc.php:167
 #: includes/tokens/class-wc-payment-token-stripe-local-payment.php:57
 msgid "n/a"
@@ -3489,8 +3498,8 @@ msgid "Error saving payment method for subscription. Reason: %s"
 msgstr ""
 
 #: packages/subscriptions/src/Rest/Routes/ChangePaymentMethodRoute.php:27
-#: src/Rest/Routes/V1/OrderPay.php:42
-#: src/Rest/Routes/V1/SetupIntent.php:95
+#: src/Rest/Routes/V1/OrderPay.php:43
+#: src/Rest/Routes/V1/SetupIntent.php:96
 msgid "Invalid order key."
 msgstr ""
 
@@ -3526,16 +3535,16 @@ msgstr ""
 msgid "%1$s - Order %2$s - One Time offer"
 msgstr ""
 
-#: src/AdaptivePricing/CheckoutSessionController.php:208
+#: src/AdaptivePricing/CheckoutSessionController.php:184
 msgid "This checkout session has already been processed."
 msgstr ""
 
-#: src/AdaptivePricing/CheckoutSessionController.php:608
+#: src/AdaptivePricing/CheckoutSessionController.php:607
 msgid "Adaptive Pricing is not enabled."
 msgstr ""
 
-#: src/AdaptivePricing/CheckoutSessionController.php:956
-#: src/AdaptivePricing/CheckoutSessionController.php:1017
+#: src/AdaptivePricing/CheckoutSessionController.php:970
+#: src/AdaptivePricing/CheckoutSessionController.php:1031
 msgid "Order total"
 msgstr ""
 
@@ -3572,7 +3581,7 @@ msgstr ""
 msgid "Test mode"
 msgstr ""
 
-#: src/Installments/InstallmentController.php:139
+#: src/Installments/InstallmentController.php:140
 msgid "Installments:"
 msgstr ""
 
@@ -3623,7 +3632,7 @@ msgstr ""
 msgid "The selected payment method is invalid. Please select a different payment method."
 msgstr ""
 
-#: src/Payments/Gateways/AbstractGateway.php:266
+#: src/Payments/Gateways/AbstractGateway.php:267
 msgid "See more"
 msgstr ""
 
@@ -3746,11 +3755,11 @@ msgstr ""
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
-#: src/Rest/Routes/V1/CartItem.php:102
+#: src/Rest/Routes/V1/CartItem.php:112
 msgid "Error adding product to cart."
 msgstr ""
 
-#: src/Rest/Routes/V1/CartItem.php:137
+#: src/Rest/Routes/V1/CartItem.php:147
 msgid "Failed to remove cart item."
 msgstr ""
 
@@ -3762,20 +3771,20 @@ msgstr ""
 msgid "Please fill out all required fields before proceeding with payment."
 msgstr ""
 
-#: src/Rest/Routes/V1/OrderPay.php:39
-#: src/Rest/Routes/V1/SetupIntent.php:92
+#: src/Rest/Routes/V1/OrderPay.php:40
+#: src/Rest/Routes/V1/SetupIntent.php:93
 msgid "Invalid order ID."
 msgstr ""
 
-#: src/Rest/Routes/V1/OrderPay.php:49
+#: src/Rest/Routes/V1/OrderPay.php:50
 msgid "Invalid payment method."
 msgstr ""
 
-#: src/Rest/Routes/V1/OrderPay.php:69
+#: src/Rest/Routes/V1/OrderPay.php:74
 msgid "Unable to process payment for this order."
 msgstr ""
 
-#: src/Rest/Routes/V1/SetupIntent.php:131
+#: src/Rest/Routes/V1/SetupIntent.php:132
 #, php-format
 msgid "Error creating setup intent. Reason: %s"
 msgstr ""

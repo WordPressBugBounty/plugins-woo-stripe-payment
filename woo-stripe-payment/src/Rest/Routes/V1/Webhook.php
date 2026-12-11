@@ -39,7 +39,7 @@ class Webhook extends AbstractRoute {
 		$json_payload = json_decode( $payload, true );
 		$header       = $_SERVER['HTTP_STRIPE_SIGNATURE'] ?? '';
 
-		if ( ! $json_payload ) {
+		if ( ! is_array( $json_payload ) || ! isset( $json_payload['livemode'] ) ) {
 			throw new \Exception( 'Invalid request payload.' );
 		}
 

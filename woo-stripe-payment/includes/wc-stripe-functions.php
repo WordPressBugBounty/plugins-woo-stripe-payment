@@ -1196,8 +1196,7 @@ function wc_stripe_get_checkout_fields() {
 		 * Falls back to the session values (as when there's no order). Matches
 		 * AbstractLegacyGateway / AssetDataController / redirect handler.
 		 */
-		if ( ! ( $order instanceof WC_Order )
-		     || ! $order->key_is_valid( wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
+		if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
 			$order = false;
 		}
 	}

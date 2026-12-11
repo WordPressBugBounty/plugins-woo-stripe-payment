@@ -83,6 +83,8 @@ class WC_Payment_Gateway_Stripe_UPM extends WC_Payment_Gateway_Stripe {
 		$_POST[ $this->child_payment_gateway->payment_intent_key ]         = wc_get_var( $_POST[ $this->payment_intent_key ], '' );
 		$_POST[ $this->child_payment_gateway->payment_type_key ]           = wc_get_var( $_POST[ $this->payment_type_key ], '' );
 		$_POST["wc-{$this->child_payment_gateway->id}-new-payment-method"] = wc_get_var( $_POST["wc-{$this->id}-new-payment-method"], '' );
+		// The child gateway's own saved-method field is posted too (e.g. stripe_cc's default token), so it must reflect UPM's selection.
+		$_POST["wc-{$this->child_payment_gateway->id}-payment-token"]      = wc_get_var( $_POST["wc-{$this->id}-payment-token"], '' );
 	}
 
 	/**

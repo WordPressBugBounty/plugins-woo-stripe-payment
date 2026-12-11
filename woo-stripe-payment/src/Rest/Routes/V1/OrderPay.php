@@ -3,6 +3,7 @@
 namespace PaymentPlugins\Stripe\Rest\Routes\V1;
 
 use PaymentPlugins\Stripe\Payments\Gateways\AbstractGateway;
+use PaymentPlugins\Stripe\Utilities\OrderUtil;
 
 class OrderPay extends AbstractRoute {
 
@@ -38,7 +39,7 @@ class OrderPay extends AbstractRoute {
 		if ( ! $order ) {
 			throw new \Exception( __( 'Invalid order ID.', 'woo-stripe-payment' ) );
 		}
-		if ( ! $order->key_is_valid( $request->get_param( 'order_key' ) ) ) {
+		if ( ! OrderUtil::key_is_valid( $order, $request->get_param( 'order_key' ) ) ) {
 			throw new \Exception( __( 'Invalid order key.', 'woo-stripe-payment' ) );
 		}
 		/**
@@ -50,6 +51,10 @@ class OrderPay extends AbstractRoute {
 		}
 
 		$wp->set_query_var( 'order-pay', $order_id );
+		// This route only pays for an existing order, so it's always the order-pay context.
+		$context = wc_stripe_get_container()->get( \PaymentPlugins\Stripe\ContextHandler::class );
+		$context->set_context( \PaymentPlugins\Stripe\ContextHandler::ORDER_PAY );
+		$context->set_order( $order );
 		$order->set_payment_method( $payment_method->id );
 		$payment_method->payment_controller->set_update_payment_intent( true );
 

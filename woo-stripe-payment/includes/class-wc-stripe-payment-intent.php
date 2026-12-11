@@ -81,6 +81,10 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 		}
 		// the intent was processed.
 		if ( $intent->status === 'succeeded' || $intent->status === 'requires_capture' ) {
+			$valid = $this->validate_paid_intent( $intent, $order );
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
 			$charge = $intent->latest_charge;
 			if ( isset( $intent->setup_future_usage, $charge->payment_method_details ) && 'off_session' === $intent->setup_future_usage ) {
 				if ( ! defined( WC_Stripe_Constants::PROCESSING_ORDER_PAY ) ) {
@@ -366,10 +370,14 @@ class WC_Stripe_Payment_Intent extends WC_Stripe_Payment {
 			} else if ( \in_array( $intent->status, array( 'succeeded', 'requires_capture', 'processing' ) ) ) {
 				if ( ! defined( WC_Stripe_Constants::REDIRECT_HANDLER ) ) {
 					/**
-					 * If the status is succeeded, and the order ID on the intent doesn't match this checkout's order ID, we know this is
-					 * a previously processed intent and so should not be used.
+					 * If the order ID on the intent doesn't match this order, it's a previously processed intent and
+					 * should not be used.
 					 */
-					if ( isset( $intent->metadata['order_id'] ) && $intent->metadata['order_id'] != $order->get_id() ) {
+					if ( isset( $intent->metadata['order_id'] ) ) {
+						if ( $intent->metadata['order_id'] != $order->get_id() ) {
+							$intent = false;
+						}
+					} elseif ( ! $this->intent_covers_order( $intent, $order ) ) {
 						$intent = false;
 					}
 				}

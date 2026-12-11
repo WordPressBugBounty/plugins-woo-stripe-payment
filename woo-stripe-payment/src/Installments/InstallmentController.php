@@ -9,6 +9,7 @@ use PaymentPlugins\Stripe\Installments\Filters\PreOrdersFilter;
 use PaymentPlugins\Stripe\Installments\Filters\SubscriptionFilter;
 use PaymentPlugins\Stripe\Payments\Gateways\AbstractGateway;
 use PaymentPlugins\Stripe\Payments\PaymentGatewayRegistry;
+use PaymentPlugins\Stripe\Utilities\OrderUtil;
 use PaymentPlugins\Vendor\Stripe\PaymentIntent;
 
 class InstallmentController {
@@ -31,8 +32,8 @@ class InstallmentController {
 
 	/**
 	 * @param \PaymentPlugins\Stripe\Client\StripeClient $client
-	 * @param \WC_Stripe_Advanced_Settings $advanced_settings
-	 * @param \WC_Stripe_Account_Settings  $account_settings
+	 * @param \WC_Stripe_Advanced_Settings               $advanced_settings
+	 * @param \WC_Stripe_Account_Settings                $account_settings
 	 */
 	public function __construct( $client, $advanced_settings, $account_settings ) {
 		$this->client            = $client;
@@ -150,7 +151,7 @@ class InstallmentController {
 	 */
 	public function can_update_payment_intent( $can_update, $intent ) {
 		if ( ! $can_update && ! empty( $intent['payment_method_options']['card']['installments']['enabled'] ) ) {
-			if ( $intent->status !== 'succeeded' ) {
+			if ( ! in_array( $intent->status, [ 'succeeded', 'requires_capture' ] ) ) {
 				$can_update = true;
 			}
 		}
@@ -204,7 +205,7 @@ class InstallmentController {
 		if ( $context->is_order_pay() ) {
 			$order = $context->get_order_from_query();
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( ! ( $order instanceof \WC_Order ) || ! $order->key_is_valid( wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
+			if ( ! OrderUtil::key_is_valid( $order, wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
 				return $data;
 			}
 		}

@@ -87,7 +87,17 @@ class CartItem extends AbstractCart {
 		$product_id   = $request->get_param( 'product_id' );
 		$qty          = $request->get_param( 'qty' );
 		$variation_id = $request->get_param( 'variation_id' );
-		$variation    = $request->get_param( 'variation' ) ?: [];
+		$variation    = [];
+		$posted       = $request->get_param( 'variation' );
+
+		// WooCommerce saves the variation array as order item meta, so only keep sanitized attributes of a variation.
+		if ( absint( $variation_id ) > 0 && is_array( $posted ) ) {
+			foreach ( $posted as $key => $value ) {
+				if ( is_scalar( $value ) && strpos( $key, 'attribute_' ) === 0 ) {
+					$variation[ sanitize_title( $key ) ] = wc_clean( $value );
+				}
+			}
+		}
 
 		try {
 			// Remove existing cart item if it exists (ensures qty is accurate)

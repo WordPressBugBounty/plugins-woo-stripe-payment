@@ -43,8 +43,9 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 		$this->init_form_fields();
 		$this->init_settings();
 		$this->init_supports();
-		$this->title       = $this->get_option( 'title_text' );
-		$this->description = $this->get_option( 'description' );
+		$this->title             = $this->get_option( 'title_text' );
+		$this->description       = $this->get_option( 'description' );
+		$this->settings['title'] = $this->get_option( 'title_text' );
 	}
 
 	public function initialize() {

@@ -6,6 +6,7 @@ namespace PaymentPlugins\Stripe\Rest\Routes\V1;
 use PaymentPlugins\Stripe\ContextHandler;
 use PaymentPlugins\Stripe\Payments\Gateways\AbstractGateway;
 use PaymentPlugins\Stripe\Payments\PaymentGatewayRegistry;
+use PaymentPlugins\Stripe\Utilities\OrderUtil;
 use PaymentPlugins\Stripe\Utilities\PaymentMethodUtils;
 
 class SetupIntent extends AbstractRoute {
@@ -91,7 +92,7 @@ class SetupIntent extends AbstractRoute {
 			if ( ! $order ) {
 				throw new \Exception( __( 'Invalid order ID.', 'woo-stripe-payment' ) );
 			}
-			if ( ! $order->key_is_valid( $request->get_param( 'order_key' ) ) ) {
+			if ( ! OrderUtil::key_is_valid( $order, $request->get_param( 'order_key' ) ) ) {
 				throw new \Exception( __( 'Invalid order key.', 'woo-stripe-payment' ) );
 			}
 			// Set the order so it's available to any code that uses the ContextHandler

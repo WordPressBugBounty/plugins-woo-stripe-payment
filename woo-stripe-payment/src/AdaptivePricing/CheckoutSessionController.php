@@ -5,6 +5,7 @@ namespace PaymentPlugins\Stripe\AdaptivePricing;
 use PaymentPlugins\Stripe\Assets\AssetDataApi;
 use PaymentPlugins\Stripe\Client\StripeClient;
 use PaymentPlugins\Stripe\ContextHandler;
+use PaymentPlugins\Stripe\Utilities\OrderUtil;
 
 /**
  * Coordinates Stripe CheckoutSessions for Adaptive Pricing (AP) enabled checkouts.
@@ -100,31 +101,6 @@ class CheckoutSessionController {
 	}
 
 	/**
-	 * @param array  $args
-	 * @param string $property
-	 * @param string $method
-	 *
-	 * @return array
-	 * @since 4.0.15
-	 */
-	public function add_checkout_server_update_beta_header( $args, $property, $method ) {
-		if ( $property !== 'sessions' || $method !== 'update' || ! $this->is_enabled() ) {
-			return $args;
-		}
-
-		$idx     = count( $args ) - 1;
-		$version = wc_stripe_get_container()->get( 'API_VERSION' );
-
-		foreach ( wc_stripe_get_container()->get( 'REQUEST_HEADERS' ) as $beta => $beta_version ) {
-			$version .= ";{$beta}={$beta_version}";
-		}
-
-		$args[ $idx ]['stripe_version'] = $version;
-
-		return $args;
-	}
-
-	/**
 	 * Links the CheckoutSession to the WC order and short-circuits the PaymentIntent flow.
 	 * Hooked on wc_stripe_process_payment_result; the client then runs actions.confirm(). Order
 	 * completion is driven by the redirect handler / checkout.session webhook, not here.
@@ -207,15 +183,34 @@ class CheckoutSessionController {
 		if ( $session->payment_status !== 'unpaid' ) {
 			return new \WP_Error( 'checkout_session_processed', __( 'This checkout session has already been processed.', 'woo-stripe-payment' ) );
 		}
-		$updated = $this->client->checkout->sessions->update( $session_id, [
+		// The session's currency can't be changed, so reload to create a session in the order's currency.
+		if ( strtolower( $session->currency ) !== strtolower( $order->get_currency() ) ) {
+			if ( WC()->session && WC()->session->get( self::SESSION_KEY ) === $session_id ) {
+				unset( WC()->session->{self::SESSION_KEY} );
+			}
+
+			return [ 'result' => \WC_Stripe_Constants::FAILURE, 'reload' => true ];
+		}
+		$payment_intent_data = $this->get_order_payment_intent_data( $order, $payment_method );
+		$updated             = $this->client->checkout->sessions->update( $session_id, [
 			'metadata'            => [ 'order_id' => $order->get_id() ],
-			'payment_intent_data' => $this->get_order_payment_intent_data( $order, $payment_method )
+			'line_items'          => $this->get_line_items_from_order( $order ),
+			'payment_intent_data' => $payment_intent_data
 		] );
 		if ( is_wp_error( $updated ) ) {
 			/**
 			 * @var \WP_Error
 			 */
 			return $updated;
+		}
+		// The line items now reflect the order, so the sync signature must too.
+		if ( WC()->session ) {
+			$currency = $order->get_currency();
+			WC()->session->set( self::SYNC_SIGNATURE_SESSION_KEY, $this->build_sync_signature(
+				$currency,
+				wc_stripe_add_number_precision( (float) $order->get_total(), $currency ),
+				$payment_intent_data['setup_future_usage'] ?? ''
+			) );
 		}
 		$order->update_meta_data( \WC_Stripe_Constants::CHECKOUT_SESSION_ID, $session_id );
 		$order->update_meta_data( \WC_Stripe_Constants::MODE, wc_stripe_mode() );
@@ -390,7 +385,7 @@ class CheckoutSessionController {
 			// running - without this, the order's billing details and a usable client_secret
 			// would be exposed to anyone who can guess/enumerate an order id.
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended
-			if ( ! $order instanceof \WC_Order || ! $order->key_is_valid( wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
+			if ( ! OrderUtil::key_is_valid( $order, wc_clean( wp_unslash( $_GET['key'] ?? '' ) ) ) ) {
 				return;
 			}
 		}
@@ -520,6 +515,10 @@ class CheckoutSessionController {
 		if ( ! empty( $session->phone_number_collection->enabled ) !== $this->is_phone_required() ) {
 			return null;
 		}
+		// A session's currency can't be changed, e.g. after a currency switcher changed the cart's currency.
+		if ( strtolower( $session->currency ) !== strtolower( get_woocommerce_currency() ) ) {
+			return null;
+		}
 		$response = $this->update_session_from_cart( $session_id, $this->session_order_id_is_stale_for_cart( $session ) );
 		if ( is_wp_error( $response ) ) {
 			return null;
@@ -642,7 +641,19 @@ class CheckoutSessionController {
 		$currency = get_woocommerce_currency();
 		$amount   = wc_stripe_add_number_precision( WC()->cart->get_total( 'float' ), $currency );
 
-		return $currency . ':' . $amount . ':' . ( $payment_intent_data['setup_future_usage'] ?? '' );
+		return $this->build_sync_signature( $currency, $amount, $payment_intent_data['setup_future_usage'] ?? '' );
+	}
+
+	/**
+	 * @param string    $currency
+	 * @param int|float $amount
+	 * @param string    $setup_future_usage
+	 *
+	 * @return string
+	 * @since 4.0.22
+	 */
+	private function build_sync_signature( $currency, $amount, $setup_future_usage ) {
+		return $currency . ':' . $amount . ':' . $setup_future_usage;
 	}
 
 	/**
@@ -693,7 +704,7 @@ class CheckoutSessionController {
 	 * @param \WC_Payment_Gateway_Stripe                     $payment_method
 	 * @param \PaymentPlugins\Vendor\Stripe\Checkout\Session $session
 	 *
-	 * @return array
+	 * @return array|\WP_Error
 	 */
 	private function complete_order_from_session( $order, $payment_method, $session ) {
 		$intent = $this->client->paymentIntents->retrieve( $session->payment_intent, [ 'expand' => [ 'latest_charge' ] ] );
@@ -702,6 +713,10 @@ class CheckoutSessionController {
 			// order - just send the customer to the received page.
 			wc_stripe_log_error( sprintf( 'Adaptive Pricing: could not retrieve PaymentIntent for paid session %s: %s', $session->id, $intent->get_error_message() ) );
 		} elseif ( ! $order->get_date_paid() ) {
+			$valid = $payment_method->payment_controller->validate_paid_intent( $intent, $order );
+			if ( is_wp_error( $valid ) ) {
+				return $valid;
+			}
 			if ( WC()->cart ) {
 				WC()->cart->empty_cart();
 			}
@@ -730,9 +745,8 @@ class CheckoutSessionController {
 		$data       = [];
 		$controller->add_order_metadata( $data, $order );
 		$controller->add_order_description( $data, $order );
-		if ( $payment_method->should_save_payment_method( $order ) ) {
-			$data['setup_future_usage'] = 'off_session';
-		}
+		// Empty string clears a value set by an earlier cart sync, e.g. the save checkbox was unchecked without a sync.
+		$data['setup_future_usage'] = $payment_method->should_save_payment_method( $order ) ? 'off_session' : '';
 		$advanced = stripe_wc()->advanced_settings;
 		if ( $payment_method->get_payment_method_type() === 'card' ) {
 			if ( $suffix = $advanced->get_option( 'statement_descriptor_suffix', '' ) ) {

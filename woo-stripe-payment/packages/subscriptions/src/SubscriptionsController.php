@@ -314,7 +314,7 @@ class SubscriptionsController {
 		}
 		$subscription = wc_get_order( absint( $id ) );
 
-		if ( ! $subscription || ! $subscription->key_is_valid( $order_key ) ) {
+		if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $subscription, $order_key ) ) {
 			return [
 				'result'   => 'error',
 				'redirect' => wc_get_page_permalink( 'myaccount' )

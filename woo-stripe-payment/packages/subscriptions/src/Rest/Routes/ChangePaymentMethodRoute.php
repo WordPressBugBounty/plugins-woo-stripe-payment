@@ -23,8 +23,8 @@ class ChangePaymentMethodRoute extends \WC_Stripe_Rest_Controller {
 			$order = wc_get_order( absint( $request->get_param( 'order_id' ) ) );
 
 			// validate the order key
-			if ( ! $order->key_is_valid( $request->get_param( 'order_key' ) ) ) {
-				throw new Exception( __( 'Invalid order key.', 'woo-stripe-payment' ) );
+			if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, $request->get_param( 'order_key' ) ) ) {
+				throw new \Exception( __( 'Invalid order key.', 'woo-stripe-payment' ) );
 			}
 			/**
 			 * @var \WC_Payment_Gateway_Stripe $payment_method
