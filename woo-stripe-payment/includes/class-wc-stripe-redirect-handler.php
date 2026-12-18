@@ -133,6 +133,12 @@ class WC_Stripe_Redirect_Handler {
 				return;
 			}
 
+			// A paid or authorized order must not have its status changed by a redirect.
+			if ( ! \PaymentPlugins\Stripe\Utilities\OrderUtil::is_awaiting_payment( $order ) ) {
+				wp_safe_redirect( $payment_method->get_return_url( $order ) );
+				exit();
+			}
+
 			if ( $result instanceof \PaymentPlugins\Vendor\Stripe\SetupIntent ) {
 				$payment_method->set_setup_intent( $result );
 			}
@@ -218,18 +224,15 @@ class WC_Stripe_Redirect_Handler {
 	}
 
 	private static function process_voucher_redirect() {
-		$payment_method = wc_clean( $_GET[ WC_Stripe_Constants::VOUCHER_PAYMENT ] );
-		/**
-		 * @var \WC_Payment_Gateway_Stripe $payment_method
-		 */
-		$payment_methods = WC()->payment_gateways()->payment_gateways();
-		$payment_method  = $payment_methods[ $payment_method ];
-		$order           = wc_get_order( absint( wc_clean( $_GET['order_id'] ) ) );
-		$order_key       = isset( $_GET['order_key'] ) ? wc_clean( wp_unslash( $_GET['order_key'] ) ) : '';
+		$order     = wc_get_order( absint( wc_clean( $_GET['order_id'] ) ) );
+		$order_key = isset( $_GET['order_key'] ) ? wc_clean( wp_unslash( $_GET['order_key'] ) ) : '';
 		if ( \PaymentPlugins\Stripe\Utilities\OrderUtil::key_is_valid( $order, $order_key ) ) {
+			$payment_method = wc_get_payment_gateway_by_order( $order );
 			if ( method_exists( $payment_method, 'process_voucher_order_status' ) ) {
-				$order->set_payment_method_title( $payment_method->get_title() );
-				$payment_method->process_voucher_order_status( $order );
+				if ( \PaymentPlugins\Stripe\Utilities\OrderUtil::is_awaiting_payment( $order ) ) {
+					$order->set_payment_method_title( $payment_method->get_title() );
+					$payment_method->process_voucher_order_status( $order );
+				}
 				wp_safe_redirect( $payment_method->get_return_url( $order ) );
 				exit();
 			}
@@ -313,7 +316,7 @@ class WC_Stripe_Redirect_Handler {
 	/**
 	 * hash_equals() throws a TypeError on PHP 8 for non-strings (e.g. a missing param or secret[]=x).
 	 *
-	 * @param mixed                                                                         $client_secret
+	 * @param mixed                                                                                 $client_secret
 	 * @param \PaymentPlugins\Vendor\Stripe\PaymentIntent|\PaymentPlugins\Vendor\Stripe\SetupIntent $intent
 	 *
 	 * @return bool

@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Payment Plugins for Stripe WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Payment Plugins for Stripe WooCommerce 4.0.22\n"
+"Project-Id-Version: Payment Plugins for Stripe WooCommerce 4.0.23\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/woo-stripe-payment\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T05:42:32+00:00\n"
+"POT-Creation-Date: 2026-12-17T21:38:03+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: woo-stripe-payment\n"
@@ -1248,11 +1248,11 @@ msgstr ""
 msgid "This request is invalid. Please try again."
 msgstr ""
 
-#: includes/class-wc-stripe-redirect-handler.php:160
+#: includes/class-wc-stripe-redirect-handler.php:166
 msgid "Payment authorization failed. Please select another payment method."
 msgstr ""
 
-#: includes/class-wc-stripe-redirect-handler.php:259
+#: includes/class-wc-stripe-redirect-handler.php:262
 msgid "Invalid setup intent secret."
 msgstr ""
 
@@ -1674,6 +1674,18 @@ msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-billie.php:28
 msgid "Billie gateway that integrates with your Stripe account."
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bizum.php:58
+msgid "Bizum"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bizum.php:59
+msgid "Bizum (Stripe) by Payment Plugins"
+msgstr ""
+
+#: includes/gateways/class-wc-payment-gateway-stripe-bizum.php:60
+msgid "Bizum gateway that integrates with your Stripe account."
 msgstr ""
 
 #: includes/gateways/class-wc-payment-gateway-stripe-blik.php:31
@@ -3463,6 +3475,7 @@ msgstr ""
 #: packages/preorders/src/PaymentController.php:23
 #: packages/subscriptions/src/PaymentController.php:23
 #: packages/subscriptions/src/PaymentController.php:59
+#: src/Payments/Gateways/AbstractGateway.php:297
 msgid "The selected payment method is invalid."
 msgstr ""
 
@@ -3486,7 +3499,7 @@ msgid "Pre-order payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
 #: packages/preorders/src/PreOrdersController.php:132
-#: packages/subscriptions/src/SubscriptionsController.php:211
+#: packages/subscriptions/src/SubscriptionsController.php:230
 #, php-format
 msgid "Customer must manually complete payment for payment method %s"
 msgstr ""
@@ -3499,52 +3512,57 @@ msgstr ""
 
 #: packages/subscriptions/src/Rest/Routes/ChangePaymentMethodRoute.php:27
 #: src/Rest/Routes/V1/OrderPay.php:43
-#: src/Rest/Routes/V1/SetupIntent.php:96
+#: src/Rest/Routes/V1/SetupIntent.php:101
 msgid "Invalid order key."
 msgstr ""
 
-#: packages/subscriptions/src/SubscriptionsController.php:180
+#: packages/subscriptions/src/SubscriptionsController.php:199
 #, php-format
 msgid "Recurring payment for order failed. Reason: %s"
 msgstr ""
 
-#: packages/subscriptions/src/SubscriptionsController.php:197
+#: packages/subscriptions/src/SubscriptionsController.php:216
 msgid "Renewal payment initiated in Stripe. Waiting for the payment to clear."
 msgstr ""
 
-#: packages/subscriptions/src/SubscriptionsController.php:201
+#: packages/subscriptions/src/SubscriptionsController.php:220
 #, php-format
 msgid "Recurring payment captured in Stripe. Payment method: %s"
 msgstr ""
 
-#: packages/subscriptions/src/SubscriptionsController.php:205
+#: packages/subscriptions/src/SubscriptionsController.php:224
 #, php-format
 msgid "Recurring payment authorized in Stripe. Payment method: %s"
 msgstr ""
 
-#: packages/subscriptions/src/SubscriptionsController.php:380
+#: packages/subscriptions/src/SubscriptionsController.php:399
 msgid "Payment Method Token"
 msgstr ""
 
-#: packages/subscriptions/src/SubscriptionsController.php:384
+#: packages/subscriptions/src/SubscriptionsController.php:403
 msgid "Stripe Customer ID"
 msgstr ""
 
-#: packages/woofunnels/src/Upsell/PaymentGateways/BasePaymentGateway.php:182
+#: packages/woofunnels/src/Upsell/PaymentGateways/BasePaymentGateway.php:66
+msgid "Invalid payment intent."
+msgstr ""
+
+#: packages/woofunnels/src/Upsell/PaymentGateways/BasePaymentGateway.php:197
 #, php-format
 msgid "%1$s - Order %2$s - One Time offer"
 msgstr ""
 
-#: src/AdaptivePricing/CheckoutSessionController.php:184
+#: src/AdaptivePricing/CheckoutSessionController.php:143
+#: src/AdaptivePricing/CheckoutSessionController.php:189
 msgid "This checkout session has already been processed."
 msgstr ""
 
-#: src/AdaptivePricing/CheckoutSessionController.php:607
+#: src/AdaptivePricing/CheckoutSessionController.php:612
 msgid "Adaptive Pricing is not enabled."
 msgstr ""
 
-#: src/AdaptivePricing/CheckoutSessionController.php:970
-#: src/AdaptivePricing/CheckoutSessionController.php:1031
+#: src/AdaptivePricing/CheckoutSessionController.php:975
+#: src/AdaptivePricing/CheckoutSessionController.php:1036
 msgid "Order total"
 msgstr ""
 
@@ -3648,7 +3666,8 @@ msgstr ""
 #: src/Rest/Routes/V1/AbstractRoute.php:100
 #: src/Rest/Routes/V1/AbstractRoute.php:112
 #: src/Rest/Routes/V1/AbstractRoute.php:124
-#: src/Rest/Routes/V1/AbstractRoute.php:136
+#: src/Rest/Routes/V1/AbstractRoute.php:137
+#: src/Rest/Routes/V1/AbstractRoute.php:149
 msgid "Method not implemented"
 msgstr ""
 
@@ -3726,32 +3745,45 @@ msgstr ""
 msgid "Error retrieving payment method config. Check logs for more details."
 msgstr ""
 
-#: src/Rest/Routes/V1/Admin/OrderActions.php:82
+#: src/Rest/Routes/V1/Admin/OrderActions.php:81
 msgid "Invalid amount entered."
 msgstr ""
 
-#: src/Rest/Routes/V1/Admin/OrderActions.php:144
+#: src/Rest/Routes/V1/Admin/OrderActions.php:87
+#: src/Rest/Routes/V1/Admin/OrderActions.php:178
+#: src/Rest/Routes/V1/Admin/OrderActions.php:237
+#: src/Rest/Routes/V1/OrderPay.php:59
+msgid "Invalid payment method."
+msgstr ""
+
+#: src/Rest/Routes/V1/Admin/OrderActions.php:146
 msgid "Order total must be greater than zero."
 msgstr ""
 
-#: src/Rest/Routes/V1/Admin/OrderActions.php:156
+#: src/Rest/Routes/V1/Admin/OrderActions.php:158
 #, php-format
 msgid "This order has already been processed. Transaction ID: %1$s. Payment method: %2$s"
 msgstr ""
 
-#: src/Rest/Routes/V1/Admin/OrderActions.php:176
+#: src/Rest/Routes/V1/Admin/OrderActions.php:181
 msgid "Order customer Id and payment method customer Id do not match."
 msgstr ""
 
-#: src/Rest/Routes/V1/Admin/OrderActions.php:210
+#: src/Rest/Routes/V1/Admin/OrderActions.php:215
 msgid "Payment failed."
+msgstr ""
+
+#: src/Rest/Routes/V1/Admin/OrderActions.php:277
+#: src/Rest/Routes/V1/OrderPay.php:40
+#: src/Rest/Routes/V1/SetupIntent.php:98
+msgid "Invalid order ID."
 msgstr ""
 
 #: src/Rest/Routes/V1/CartCalculation.php:156
 msgid "Quantity must be greater than zero."
 msgstr ""
 
-#: src/Rest/Routes/V1/CartCheckout.php:127
+#: src/Rest/Routes/V1/CartCheckout.php:122
 msgid "Please review your order details then click Place Order."
 msgstr ""
 
@@ -3771,20 +3803,24 @@ msgstr ""
 msgid "Please fill out all required fields before proceeding with payment."
 msgstr ""
 
-#: src/Rest/Routes/V1/OrderPay.php:40
-#: src/Rest/Routes/V1/SetupIntent.php:93
-msgid "Invalid order ID."
+#: src/Rest/Routes/V1/OrderPay.php:52
+#, php-format
+msgid "This order's status is \"%s\" and it cannot be paid for."
 msgstr ""
 
-#: src/Rest/Routes/V1/OrderPay.php:50
-msgid "Invalid payment method."
-msgstr ""
-
-#: src/Rest/Routes/V1/OrderPay.php:74
+#: src/Rest/Routes/V1/OrderPay.php:83
 msgid "Unable to process payment for this order."
 msgstr ""
 
-#: src/Rest/Routes/V1/SetupIntent.php:132
+#: src/Rest/Routes/V1/SetupIntent.php:92
+msgid "You must be logged in to add a payment method."
+msgstr ""
+
+#: src/Rest/Routes/V1/SetupIntent.php:106
+msgid "Invalid request."
+msgstr ""
+
+#: src/Rest/Routes/V1/SetupIntent.php:139
 #, php-format
 msgid "Error creating setup intent. Reason: %s"
 msgstr ""

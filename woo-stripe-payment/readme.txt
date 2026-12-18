@@ -4,7 +4,7 @@ Tags: stripe, klarna, credit card, apple pay, google pay
 Requires at least: 4.7
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 4.0.22
+Stable tag: 4.0.23
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -63,6 +63,8 @@ If your site is not loading over https, then Stripe won't render the Payment Req
 9. Stripe Link for high conversion
 
 == Changelog ==
+= 4.0.23 - 12/17/26 =
+* [4.0.23 Change Log](https://paymentplugins.com/documentation/stripe/releases/4.0.23/)
 = 4.0.22 - 12/11/26 =
 * [4.0.22 Change Log](https://paymentplugins.com/documentation/stripe/releases/4.0.22/)
 = 4.0.21 - 11/19/26 =

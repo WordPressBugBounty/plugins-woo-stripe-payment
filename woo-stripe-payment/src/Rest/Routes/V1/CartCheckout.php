@@ -84,11 +84,6 @@ class CartCheckout extends AbstractCart {
 
 		do_action( 'wc_stripe_rest_process_checkout', $request, $this->payment_method );
 
-		// Create customer account if not logged in and required
-		if ( ! is_user_logged_in() ) {
-			$this->create_customer( $request );
-		}
-
 		// Handle product-specific charge type if checkout from product page
 		if ( 'product' === $request->get_param( 'context' ) ) {
 			$this->apply_product_gateway_options();
@@ -172,39 +167,6 @@ class CartCheckout extends AbstractCart {
 	}
 
 	/**
-	 * Create customer account for guest users
-	 *
-	 * @param \WP_REST_Request $request
-	 *
-	 * @throws \Exception
-	 */
-	private function create_customer( $request ) {
-		$create = WC()->checkout()->is_registration_required();
-
-		// Create an account for subscriptions if needed
-		if ( function_exists( 'wcs_stripe_active' ) && wcs_stripe_active() && \WC_Subscriptions_Cart::cart_contains_subscription() ) {
-			$create = true;
-		}
-
-		if ( $create ) {
-			$password = wp_generate_password();
-			$username = $email = $request->get_param( 'billing_email' );
-			$result   = wc_create_new_customer( $email, $username, $password );
-
-			if ( $result instanceof \WP_Error ) {
-				throw new \Exception( $result->get_error_message() );
-			}
-
-			// Log the customer in
-			wp_set_current_user( $result );
-			wc_set_customer_auth_cookie( $result );
-
-			// Cart will need to refresh to receive updated nonces
-			WC()->session->set( 'reload_checkout', true );
-		}
-	}
-
-	/**
 	 * Apply product-specific gateway options
 	 */
 	private function apply_product_gateway_options() {
@@ -268,6 +230,17 @@ class CartCheckout extends AbstractCart {
 		// Normalize shipping state in posted data
 		if ( isset( $data['shipping_method'], $data['shipping_country'], $data['shipping_state'] ) ) {
 			$data['shipping_state'] = wc_stripe_filter_address_state( $data['shipping_state'], $data['shipping_country'] );
+		}
+
+		// Express payments post no account fields, so WooCommerce creates the account after validation.
+		if ( ! is_user_logged_in() && WC()->checkout()->is_registration_required() ) {
+			$data['createaccount'] = 1;
+			if ( empty( $data['account_username'] ) ) {
+				$data['account_username'] = $data['billing_email'] ?? '';
+			}
+			if ( empty( $data['account_password'] ) ) {
+				$data['account_password'] = wp_generate_password();
+			}
 		}
 
 		return $data;

@@ -43,10 +43,19 @@ class OrderPay extends AbstractRoute {
 			throw new \Exception( __( 'Invalid order key.', 'woo-stripe-payment' ) );
 		}
 		/**
+		 * @param bool      $can_pay
+		 * @param \WC_Order $order
+		 *
+		 * @since 4.0.23
+		 */
+		if ( ! apply_filters( 'wc_stripe_order_pay_can_process', OrderUtil::is_awaiting_payment( $order ), $order ) ) {
+			throw new \Exception( sprintf( __( 'This order\'s status is "%s" and it cannot be paid for.', 'woo-stripe-payment' ), wc_get_order_status_name( $order->get_status() ) ) );
+		}
+		/**
 		 * @var AbstractGateway $payment_method
 		 */
 		$payment_method = WC()->payment_gateways()->payment_gateways()[ $request->get_param( 'payment_method' ) ] ?? null;
-		if ( ! $payment_method || ! $payment_method instanceof AbstractGateway ) {
+		if ( ! $payment_method instanceof AbstractGateway || 'yes' !== $payment_method->enabled ) {
 			throw new \Exception( __( 'Invalid payment method.', 'woo-stripe-payment' ) );
 		}
 

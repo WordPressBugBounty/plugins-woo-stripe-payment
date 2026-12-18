@@ -86,7 +86,12 @@ class SetupIntent extends AbstractRoute {
 
 		$response = [];
 
-		if ( $context->is_order_pay() ) {
+		// Only the add payment method and order pay pages create setup intents through this route.
+		if ( $context->is_add_payment_method() ) {
+			if ( ! is_user_logged_in() ) {
+				throw new \Exception( __( 'You must be logged in to add a payment method.', 'woo-stripe-payment' ) );
+			}
+		} elseif ( $context->is_order_pay() ) {
 			$order = \wc_get_order( absint( $request['order_id'] ) );
 
 			if ( ! $order ) {
@@ -97,6 +102,8 @@ class SetupIntent extends AbstractRoute {
 			}
 			// Set the order so it's available to any code that uses the ContextHandler
 			$context->set_order( $order );
+		} else {
+			throw new \Exception( __( 'Invalid request.', 'woo-stripe-payment' ) );
 		}
 
 		$ip_address                                    = \WC_Geolocation::get_ip_address();

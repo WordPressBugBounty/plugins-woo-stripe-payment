@@ -85,7 +85,7 @@ class CheckoutSessionController {
 	/**
 	 * Phase 2 (standalone-gateway AP) is dormant - UPMCheckoutSessionController::initialize()
 	 * overrides this rather than calling it, and wires its own hooks. This instance is still used
-	 * directly though (e.g. the checkout-session REST route, via update_session_from_cart()), so
+	 * directly though (e.g. maybe_sync_session_with_cart(), via update_session_from_cart()), so
 	 * initialize() being unreachable can't gate anything this class otherwise depends on.
 	 */
 	public function initialize() {
@@ -138,6 +138,11 @@ class CheckoutSessionController {
 			if ( ! is_wp_error( $linked_session ) ) {
 				$this->client->mode( $linked_session );
 				if ( $linked_session->payment_status === 'paid' ) {
+					// Only complete this order if the session paid for it.
+					if ( ! isset( $linked_session->metadata['order_id'] ) || (int) $linked_session->metadata['order_id'] !== $order->get_id() ) {
+						return new \WP_Error( 'checkout_session_processed', __( 'This checkout session has already been processed.', 'woo-stripe-payment' ) );
+					}
+
 					return $this->complete_order_from_session( $order, $payment_method, $linked_session );
 				}
 			}

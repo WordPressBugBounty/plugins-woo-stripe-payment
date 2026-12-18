@@ -255,9 +255,6 @@ class ServiceProvider {
 					$container->get( PaymentGatewayRegistry::class )
 				),
 				'order/pay'                => new Rest\Routes\V1\OrderPay(),
-				'checkout-session'         => new Rest\Routes\V1\CheckoutSession(
-					$container->get( CheckoutSessionController::class )
-				),
 				'webhook'                  => new Rest\Routes\V1\Webhook()
 			], [ Rest\Routes\V1\Webhook::class ] );
 		} );
@@ -523,6 +520,7 @@ class ServiceProvider {
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-scalapay.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-mbway.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-wero.php';
+		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-bizum.php';
 		include_once WC_STRIPE_PLUGIN_FILE_PATH . 'includes/gateways/class-wc-payment-gateway-stripe-bacs.php';
 
 		// tokens

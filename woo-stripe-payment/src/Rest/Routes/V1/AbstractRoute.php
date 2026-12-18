@@ -125,6 +125,19 @@ abstract class AbstractRoute {
 	}
 
 	/**
+	 * Handle PATCH request
+	 *
+	 * @param \WP_REST_Request $request
+	 *
+	 * @return mixed
+	 * @throws \Exception
+	 * @since 4.0.23
+	 */
+	public function handle_patch_request( \WP_REST_Request $request ) {
+		throw new \Exception( __( 'Method not implemented', 'woo-stripe-payment' ), 405 );
+	}
+
+	/**
 	 * Handle DELETE request
 	 *
 	 * @param \WP_REST_Request $request

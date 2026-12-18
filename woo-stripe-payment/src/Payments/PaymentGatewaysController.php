@@ -100,7 +100,8 @@ class PaymentGatewaysController {
 			'WC_Payment_Gateway_Stripe_Scalapay',
 			'WC_Payment_Gateway_Stripe_MBWay',
 			'WC_Payment_Gateway_Stripe_Wero',
-			'WC_Payment_Gateway_Stripe_Bacs'
+			'WC_Payment_Gateway_Stripe_Bacs',
+			'WC_Payment_Gateway_Stripe_Bizum'
 		) );
 	}
 

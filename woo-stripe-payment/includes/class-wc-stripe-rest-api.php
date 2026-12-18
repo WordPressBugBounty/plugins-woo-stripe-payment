@@ -147,8 +147,13 @@ class WC_Stripe_Rest_API {
 	 */
 	public function process_frontend_request() {
 		if ( isset( $_GET['path'] ) ) {
+			$path = '/' . ltrim( sanitize_text_field( wp_unslash( $_GET['path'] ) ), '/' );
+			// Only this plugin's routes are served through the bridge.
+			if ( strpos( $path, '/' . wc_stripe_get_container()->get( 'REST_NAMESPACE' ) . '/' ) !== 0 ) {
+				return;
+			}
 			global $wp;
-			$wp->set_query_var( 'rest_route', sanitize_text_field( $_GET['path'] ) );
+			$wp->set_query_var( 'rest_route', $path );
 			rest_api_loaded();
 		}
 	}

@@ -181,6 +181,9 @@ class PaymentsApi {
 		$this->container->register( Gateways\BacsPayment::class, function ( Container $container ) {
 			return new Gateways\BacsPayment( $container->get( 'BLOCK_ASSETS' ) );
 		} );
+		$this->container->register( Gateways\BizumPayment::class, function ( Container $container ) {
+			return new Gateways\BizumPayment( $container->get( 'BLOCK_ASSETS' ) );
+		} );
 		$this->container->register( Gateways\UniversalPayment::class, function ( Container $container ) {
 			return new Gateways\UniversalPayment(
 				$container->get( 'BLOCK_ASSETS' ),
@@ -240,6 +243,7 @@ class PaymentsApi {
 			Gateways\MBWayPayment::class,
 			Gateways\WeroPayment::class,
 			Gateways\BacsPayment::class,
+			Gateways\BizumPayment::class,
 		);
 
 		foreach ( $payment_methods as $clazz ) {

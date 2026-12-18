@@ -12,6 +12,13 @@ use PaymentPlugins\Stripe\Client\StripeClient;
  */
 class BasePaymentGateway extends \WFOCU_Gateway {
 
+	/**
+	 * Order meta key for the PaymentIntent created for the current offer.
+	 *
+	 * @since 4.0.23
+	 */
+	const UPSELL_INTENT_ID = '_stripe_funnelkit_upsell_intent_id';
+
 	public $refund_supported = true;
 
 	/**
@@ -51,10 +58,14 @@ class BasePaymentGateway extends \WFOCU_Gateway {
 		$this->handle_client_error();
 		$this->initialize_actions();
 		try {
-			$intent = isset( $_POST['_payment_intent'] ) ? $_POST['_payment_intent'] : null;
+			$intent_id = isset( $_POST['_payment_intent'] ) ? sanitize_text_field( wp_unslash( $_POST['_payment_intent'] ) ) : null;
 			// check if payment intent exists.
-			if ( $intent ) {
-				$intent = $this->client->paymentIntents->retrieve( $intent );
+			if ( $intent_id ) {
+				// Only accept the intent created for this offer.
+				if ( $intent_id !== $order->get_meta( self::UPSELL_INTENT_ID ) ) {
+					throw new \Exception( __( 'Invalid payment intent.', 'woo-stripe-payment' ), 400 );
+				}
+				$intent = $this->client->paymentIntents->retrieve( $intent_id );
 			} else {
 				// If there is no customer ID, create one
 				$user_id     = $order->get_customer_id();
@@ -67,6 +78,8 @@ class BasePaymentGateway extends \WFOCU_Gateway {
 				}
 				// create the payment intent
 				$intent = $this->create_payment_intent( $order );
+				$order->update_meta_data( self::UPSELL_INTENT_ID, $intent->id );
+				$order->save();
 			}
 			if ( $intent->status === \WC_Stripe_Constants::REQUIRES_PAYMENT_METHOD ) {
 				$intent = $this->client->paymentIntents->update( $intent->id, [ 'payment_method' => $order->get_meta( \WC_Stripe_Constants::PAYMENT_METHOD_TOKEN ) ] );
@@ -88,6 +101,8 @@ class BasePaymentGateway extends \WFOCU_Gateway {
 				] );
 			}
 			$charge = $intent->latest_charge;
+			$order->delete_meta_data( self::UPSELL_INTENT_ID );
+			$order->save();
 			WFOCU_Core()->data->set( '_transaction_id', $charge->id );
 			$this->update_payment_balance( $charge, $order );
 

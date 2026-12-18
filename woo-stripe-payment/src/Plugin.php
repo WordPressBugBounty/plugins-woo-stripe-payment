@@ -123,6 +123,7 @@ class Plugin {
 		// test mode under it still have payment method configurations owned by it, so it needs
 		// to still be recognized in PaymentGatewaysController::process_payment_gateway_options().
 		$this->container->register( 'TEST_CLIENT_ID', 'ca_Gp4vL3V6FpTguYoZIehD5COPeI80rLpV' );
+		$this->container->register( 'REST_NAMESPACE', 'wc-stripe/v1' );
 
 		// Register plugin paths
 		$this->container->register( 'PLUGIN_FILE', $this->plugin_file );

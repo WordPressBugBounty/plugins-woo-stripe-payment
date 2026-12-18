@@ -20,4 +20,14 @@ class OrderUtil {
 	public static function key_is_valid( $order, $key ) {
 		return $order instanceof \WC_Order && is_string( $key ) && $order->key_is_valid( $key );
 	}
+
+	/**
+	 * @param \WC_Order $order
+	 *
+	 * @return bool
+	 * @since 4.0.23
+	 */
+	public static function is_awaiting_payment( $order ) {
+		return ! $order->get_date_paid() && $order->has_status( array( 'pending', 'failed' ) );
+	}
 }

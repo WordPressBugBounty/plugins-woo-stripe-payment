@@ -79,6 +79,8 @@ class SubscriptionsController {
 
 		add_filter( 'wc_stripe_adaptive_pricing_is_available', [ $this, 'maybe_disable_adaptive_pricing' ] );
 
+		add_filter( 'wc_stripe_order_pay_can_process', [ $this, 'can_change_payment_method' ], 10, 2 );
+
 		add_filter( 'wc_stripe_local_payment_available', [ $this, 'validate_max_off_session_amount' ], 10, 4 );
 
 		if ( function_exists( 'wcs_is_manual_renewal_enabled' ) && wcs_is_manual_renewal_enabled() ) {
@@ -161,6 +163,23 @@ class SubscriptionsController {
 		}
 
 		return $available;
+	}
+
+	/**
+	 * The change payment method page uses the order/pay route for a subscription that's usually active.
+	 *
+	 * @param bool      $can_pay
+	 * @param \WC_Order $order
+	 *
+	 * @return bool
+	 * @since 4.0.23
+	 */
+	public function can_change_payment_method( $can_pay, $order ) {
+		if ( ! $can_pay && \wcs_is_subscription( $order ) && $this->is_change_payment_method_request() ) {
+			return true;
+		}
+
+		return $can_pay;
 	}
 
 	/**

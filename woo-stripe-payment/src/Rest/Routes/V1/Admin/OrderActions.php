@@ -74,17 +74,19 @@ class OrderActions extends AbstractAdminRoute {
 	}
 
 	private function capture( \WP_REST_Request $request ) {
-		$order_id = absint( $request->get_param( 'order_id' ) );
-		$order    = wc_get_order( $order_id );
-		$amount   = $request->get_param( 'amount' );
+		$order  = $this->get_order_from_request( $request );
+		$amount = $request->get_param( 'amount' );
 
 		if ( ! is_numeric( $amount ) ) {
 			throw new \Exception( __( 'Invalid amount entered.', 'woo-stripe-payment' ), 400 );
 		}
 
 		/** @var \WC_Payment_Gateway_Stripe $gateway */
-		$gateway = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
-		$result  = $gateway->capture_charge( $amount, $order );
+		$gateway = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ] ?? null;
+		if ( ! $gateway instanceof \WC_Payment_Gateway_Stripe ) {
+			throw new \Exception( __( 'Invalid payment method.', 'woo-stripe-payment' ), 400 );
+		}
+		$result = $gateway->capture_charge( $amount, $order );
 
 		if ( \is_wp_error( $result ) ) {
 			throw new \Exception( $result->get_error_message() );
@@ -94,7 +96,7 @@ class OrderActions extends AbstractAdminRoute {
 	}
 
 	private function void( \WP_REST_Request $request ) {
-		$order          = wc_get_order( absint( $request->get_param( 'order_id' ) ) );
+		$order          = $this->get_order_from_request( $request );
 		$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ] ?? null;
 
 		if ( $payment_method ) {
@@ -134,9 +136,9 @@ class OrderActions extends AbstractAdminRoute {
 		}
 		\WC_Stripe_Utils::delete_payment_intent_to_session();
 
-		$order_id     = absint( $request->get_param( 'order_id' ) );
+		$order        = $this->get_order_from_request( $request );
+		$order_id     = $order->get_id();
 		$payment_type = $request->get_param( 'payment_type' );
-		$order        = wc_get_order( $order_id );
 		$use_token    = $payment_type === 'token';
 
 		if ( $order->get_total() == 0 ) {
@@ -172,6 +174,9 @@ class OrderActions extends AbstractAdminRoute {
 		} else {
 			$token_id = intval( $request->get_param( 'payment_token_id' ) );
 			$token    = \WC_Payment_Tokens::get( $token_id );
+			if ( ! $token ) {
+				throw new \Exception( __( 'Invalid payment method.', 'woo-stripe-payment' ), 400 );
+			}
 			if ( $token->get_user_id() !== $order->get_customer_id() ) {
 				throw new \Exception( __( 'Order customer Id and payment method customer Id do not match.', 'woo-stripe-payment' ) );
 			}
@@ -226,8 +231,11 @@ class OrderActions extends AbstractAdminRoute {
 	}
 
 	private function charge_view( \WP_REST_Request $request ) {
-		$order          = wc_get_order( absint( $request->get_param( 'order_id' ) ) );
-		$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ];
+		$order          = $this->get_order_from_request( $request );
+		$payment_method = WC()->payment_gateways()->payment_gateways()[ $order->get_payment_method() ] ?? null;
+		if ( ! $payment_method instanceof \WC_Payment_Gateway_Stripe ) {
+			throw new \Exception( __( 'Invalid payment method.', 'woo-stripe-payment' ), 400 );
+		}
 
 		$charge = $this->client->mode( $order )->charges->retrieve( $order->get_transaction_id() );
 
@@ -254,6 +262,22 @@ class OrderActions extends AbstractAdminRoute {
 				'html'         => $html,
 			]
 		];
+	}
+
+	/**
+	 * @param \WP_REST_Request $request
+	 *
+	 * @return \WC_Order
+	 * @throws \Exception
+	 * @since 4.0.23
+	 */
+	private function get_order_from_request( \WP_REST_Request $request ) {
+		$order = wc_get_order( absint( $request->get_param( 'order_id' ) ) );
+		if ( ! $order instanceof \WC_Order ) {
+			throw new \Exception( __( 'Invalid order ID.', 'woo-stripe-payment' ), 404 );
+		}
+
+		return $order;
 	}
 
 }
