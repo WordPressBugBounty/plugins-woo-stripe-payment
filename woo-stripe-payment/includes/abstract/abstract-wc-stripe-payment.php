@@ -423,7 +423,7 @@ abstract class WC_Stripe_Payment extends \PaymentPlugins\Stripe\Payments\Abstrac
 	 * @since 3.1.7
 	 */
 	public function add_payment_failed_note( $order, $error ) {
-		$note = sprintf( __( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), $error->get_error_message() );
+		$note = sprintf( __( 'Error processing payment. Reason: %s', 'woo-stripe-payment' ), esc_html( $error->get_error_message() ) );
 
 		/**
 		 * @param string   $note

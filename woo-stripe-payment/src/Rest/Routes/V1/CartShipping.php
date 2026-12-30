@@ -111,10 +111,10 @@ class CartShipping extends AbstractCart {
 	protected function update_shipping_address( $address ) {
 		$customer = WC()->customer;
 
-		$country  = $address['country'] ?? '';
-		$state    = $address['state'] ?? '';
-		$postcode = $address['postcode'] ?? '';
-		$city     = $address['city'] ?? '';
+		$country  = wc_clean( $address['country'] ?? '' );
+		$state    = wc_clean( $address['state'] ?? '' );
+		$postcode = wc_clean( $address['postcode'] ?? '' );
+		$city     = wc_clean( $address['city'] ?? '' );
 
 		// Normalize state code
 		if ( $country && $state ) {

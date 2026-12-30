@@ -14,14 +14,14 @@ defined( 'ABSPATH' ) || exit;
             <th><?php esc_html_e( 'Live ID', 'woo-stripe-payment' ); ?></th>
             <td><input type="text" id="wc_stripe_live_id"
                        name="wc_stripe_live_id"
-                       value="<?php echo wc_stripe_get_customer_id( $user->ID, 'live' ); ?>"/>
+                       value="<?php echo esc_attr( wc_stripe_get_customer_id( $user->ID, 'live' ) ); ?>"/>
             </td>
         </tr>
         <tr>
             <th><?php esc_html_e( 'Test ID', 'woo-stripe-payment' ); ?></th>
             <td><input type="text" id="wc_stripe_test_id"
                        name="wc_stripe_test_id"
-                       value="<?php echo wc_stripe_get_customer_id( $user->ID, 'test' ); ?>"/>
+                       value="<?php echo esc_attr( wc_stripe_get_customer_id( $user->ID, 'test' ) ); ?>"/>
             </td>
         </tr>
         </tbody>
@@ -40,11 +40,11 @@ defined( 'ABSPATH' ) || exit;
             <tbody>
 			<?php foreach ( $payment_methods['live'] as $token ) : ?>
                 <tr>
-                    <td><?php echo $token->get_gateway_id(); ?></td>
-                    <td><?php echo $token->get_payment_method_title(); ?></td>
-                    <td><?php echo $token->get_token(); ?></td>
+                    <td><?php echo esc_html( $token->get_gateway_id() ); ?></td>
+                    <td><?php echo esc_html( $token->get_payment_method_title() ); ?></td>
+                    <td><?php echo esc_html( $token->get_token() ); ?></td>
                     <td><input type="checkbox" name="payment_methods[live][]"
-                               value="<?php echo $token->get_id() . ':' . $token->get_token() ?>"/></td>
+                               value="<?php echo esc_attr( $token->get_id() . ':' . $token->get_token() ); ?>"/></td>
                 </tr>
 			<?php endforeach; ?>
             <tr>
@@ -73,11 +73,11 @@ defined( 'ABSPATH' ) || exit;
             <tbody>
 			<?php foreach ( $payment_methods['test'] as $token ) : ?>
                 <tr>
-                    <td><?php echo $token->get_gateway_id(); ?></td>
-                    <td><?php echo $token->get_payment_method_title(); ?></td>
-                    <td><?php echo $token->get_token(); ?></td>
+                    <td><?php echo esc_html( $token->get_gateway_id() ); ?></td>
+                    <td><?php echo esc_html( $token->get_payment_method_title() ); ?></td>
+                    <td><?php echo esc_html( $token->get_token() ); ?></td>
                     <td><input type="checkbox" name="payment_methods[test][]"
-                               value="<?php echo $token->get_id() . ':' . $token->get_token() ?>"/></td>
+                               value="<?php echo esc_attr( $token->get_id() . ':' . $token->get_token() ); ?>"/></td>
                 </tr>
 			<?php endforeach; ?>
             <tr>

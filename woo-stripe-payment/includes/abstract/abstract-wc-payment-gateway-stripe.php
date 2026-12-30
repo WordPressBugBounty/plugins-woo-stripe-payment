@@ -832,7 +832,7 @@ abstract class WC_Payment_Gateway_Stripe extends AbstractLegacyGateway {
 			$token = $this->create_payment_method( $id, $customer_id );
 			if ( is_wp_error( $token ) ) {
 				$this->wp_error = $token;
-				$order->add_order_note( sprintf( __( 'Attempt to save payment method failed. Reason: %s', 'woo-stripe-payment' ), $token->get_error_message() ) );
+				$order->add_order_note( sprintf( __( 'Attempt to save payment method failed. Reason: %s', 'woo-stripe-payment' ), esc_html( $token->get_error_message() ) ) );
 
 				return $token;
 			}
